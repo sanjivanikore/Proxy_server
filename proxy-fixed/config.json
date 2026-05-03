@@ -1,0 +1,106 @@
+{
+  "server": {
+    "port": 9090,
+    "host": "0.0.0.0",
+    "name": "ReverseProxy-Gateway"
+  },
+  "routes": [
+    {
+      "id": "route_health",
+      "path": "/proxy-health",
+      "target": "http://localhost:9090",
+      "methods": [
+        "GET"
+      ],
+      "description": "Health check"
+    },
+    {
+      "id": "route_login",
+      "path": "/login",
+      "target": "http://localhost:3001",
+      "methods": [
+        "POST"
+      ],
+      "description": "Auth service"
+    },
+    {
+      "id": "route_users",
+      "path": "/users",
+      "target": "http://localhost:3002",
+      "methods": [
+        "GET",
+        "POST",
+        "PUT",
+        "DELETE"
+      ],
+      "description": "User management service"
+    },
+    {
+      "id": "route_api",
+      "path": "/api",
+      "target": "http://localhost:3003",
+      "methods": [
+        "GET",
+        "POST"
+      ],
+      "description": "General API service"
+    }
+  ],
+  "rateLimits": {
+    "global": {
+      "windowMs": 60000,
+      "maxRequests": 100,
+      "message": "Too many requests, please try again later."
+    },
+    "endpoints": {
+      "/login": {
+        "windowMs": 60000,
+        "maxRequests": 5,
+        "blockDurationMs": 300000,
+        "message": "Too many login attempts. Blocked for 5 minutes."
+      },
+      "/users": {
+        "windowMs": 60000,
+        "maxRequests": 50,
+        "blockDurationMs": 60000,
+        "message": "Rate limit exceeded for /users endpoint."
+      },
+      "/api": {
+        "windowMs": 60000,
+        "maxRequests": 80,
+        "blockDurationMs": 30000,
+        "message": "API rate limit exceeded."
+      }
+    }
+  },
+  "security": {
+    "blacklist": {
+      "ips": [],
+      "userAgents": [
+        "sqlmap",
+        "nikto",
+        "masscan",
+        "nmap",
+        "zgrab"
+      ],
+      "autoBlockThreshold": 10,
+      "autoBlockDurationMs": 3600000
+    },
+    "waf": {
+      "enabled": true,
+      "sqlInjection": true,
+      "xss": true,
+      "pathTraversal": true
+    }
+  },
+  "logging": {
+    "level": "info",
+    "retentionDays": 7,
+    "logToFile": true,
+    "logToConsole": true
+  },
+  "dashboard": {
+    "port": 9091,
+    "refreshIntervalMs": 2000
+  }
+}

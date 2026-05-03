@@ -1,0 +1,13 @@
+services:
+  - type: web
+    name: next-gen-reverse-proxy
+    env: node
+    buildCommand: npm install && npm run build:dashboard
+    startCommand: npm start
+    envVars:
+      - key: PORT
+        value: 10000
+      - key: NODE_ENV
+        value: production
+      - key: ADMIN_TOKEN
+        generateValue: true
